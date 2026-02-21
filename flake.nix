@@ -121,12 +121,27 @@
             libxcb
             libxshmfence
 
+            # Portal support – makes .portal definition files discoverable
+            # inside the FHS sandbox so Electron can find the host's portal
+            # service over D-Bus (needed for file-picker dialogs, etc.)
+            xdg-desktop-portal
+            xdg-desktop-portal-gtk
+
             # For MCP servers that call npx / uvx / docker
             bash
             coreutils
             nodejs
             python3
           ];
+
+          # Ensure portal/Wayland env vars are set inside the FHS sandbox.
+          # WAYLAND_DISPLAY, XDG_CURRENT_DESKTOP, and DBUS_SESSION_BUS_ADDRESS
+          # are inherited automatically; these set sane defaults for the rest.
+          profile = ''
+            export NIXOS_XDG_OPEN_USE_PORTAL=1
+            export ELECTRON_OZONE_PLATFORM_HINT=''${ELECTRON_OZONE_PLATFORM_HINT:-auto}
+            export NIXOS_OZONE_WL=''${NIXOS_OZONE_WL:-1}
+          '';
 
           # Place the unwrapped deb contents at /usr/lib/claude-desktop
           # inside the FHS sandbox so the upstream launcher script works as-is.
